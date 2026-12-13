@@ -1,56 +1,168 @@
-# Recolector de datos de movilidad de Valencia
+# Movilidad Valencia · Proyecto transversal Evolve
 
-Guarda cada 10 minutos una "foto" de las fuentes abiertas de movilidad de Valencia para construir el histórico que necesita el proyecto (las fuentes en tiempo real no guardan su pasado).
+Asistente de movilidad cotidiana en Valencia: anticipa si un trayecto habitual se verá afectado por la disponibilidad de **Valenbisi**, el **tiempo** o los **retrasos de Cercanías**.
 
-## Qué se recoge
+Máster de Data Science e IA · Edición 2026–2027
 
-| Carpeta en `data/raw/` | Qué contiene | Frecuencia | Fuente y licencia |
-|---|---|---|---|
-| `valenbisi/` | Bicis y anclajes libres por estación, con coordenadas | Cada ejecución | Ajuntament de València · CC BY 4.0 |
-| `trafico/` | Estado de cada tramo (0 fluido, 1 denso, 2 congestionado, 3 cortado…) | Cada ejecución | Ajuntament de València · CC BY 4.0 |
-| `meteo_actual/` | Temperatura, lluvia, viento y rachas en Valencia | Cada ejecución | Open-Meteo |
-| `meteo_prevision/` | Previsión horaria de las próximas 48 h | Una vez por hora | Open-Meteo |
-| `renfe_avisos/` | Avisos de Cercanías que afectan a la zona de Valencia | Cada ejecución | Renfe (GTFS-Realtime) |
-| `renfe_retrasos/` | Retraso y cancelación de cada tren de Cercanías Valencia | Cada ejecución | Renfe (GTFS-Realtime) |
-| `gtfs/emt/`, `gtfs/renfe/`, `gtfs/metrovalencia/` | Horarios oficiales completos (zip GTFS) | Solo cuando cambian | EMT (CC BY 4.0), Renfe, FGV vía NAP |
+## Equipo
 
-Cada ejecución crea archivos nuevos (`AAAA/MM/DD/HHMM.csv.gz`) y no reescribe los anteriores. La columna `captura` indica el momento de la foto, en hora de Madrid.
+| Integrante | Usuario de GitHub |
+|---|---|
+| Lucía Rosell | [@luciayanrosellm-cpu](https://github.com/luciayanrosellm-cpu) |
+| Marina Cañizo | [@MariCanizo](https://github.com/MariCanizo) |
+| Rocío Ortega | [@rocioortegaaz](https://github.com/rocioortegaaz) |
+| William Wagner | [@wagner97487](https://github.com/wagner97487) |
 
-**Metro y autobús EMT:** no publican tiempo real como datos abiertos, así que de ellos se guardan los horarios. No se usan APIs no oficiales de sus apps.
+## Estado del proyecto
 
-**Pendiente de confirmar:** las condiciones de reutilización de Renfe, Open-Meteo y el NAP, y la dirección de retrasos de Renfe (`trip_updates.pb`). Documentadlo en la actividad 1.
+**Actividad 1 terminada · Idea candidata validada con datos reales.** Tenemos acceso automatizado a cuatro fuentes abiertas, más de dos semanas de muestra y una capa *silver* limpia y validada, lista para cargar en SQL (actividad 2).
 
-## Ponerlo en marcha con GitHub Actions (sin tener el ordenador encendido)
+| Actividad | Estado | Entrega |
+|---|---|---|
+| 0 · Equipos, ideas y repositorio | Entregada | [docs/entregas/00_ideas.md](docs/entregas/00_ideas.md) |
+| 1 · Python: fuentes, EDA y limpieza | Entregada | [docs/entregas/01_python.md](docs/entregas/01_python.md) |
+| 2 · SQL: modelo de datos y capa gold | En curso | — |
+| 3 – 8 | Pendientes | — |
 
-1. Crea un repositorio **aparte** para el recolector, por ejemplo `recolector-movilidad-valencia`, y sube el contenido de esta carpeta (incluida la carpeta oculta `.github`).
-   - Recomendación: hazlo **público**. Los datos son abiertos y no hay secretos en el código, y en repositorios públicos GitHub Actions es gratis sin límite. En uno privado, ejecutar cada 10 minutos supera los minutos gratuitos al mes.
-   - El repositorio del proyecto sigue siendo privado y enlaza a este desde `data/README.md`.
-2. En el repositorio, ve a **Settings > Actions > General > Workflow permissions** y marca **Read and write permissions**. Así el robot puede guardar los datos. El workflow también declara `permissions: contents: write`.
-3. Si el repositorio es un **fork**, GitHub deja los workflows apagados. Entra en la pestaña **Actions** y pulsa **I understand my workflows, go ahead and enable them**. Sin ese clic el cron no arranca. El horario solo se lee de la rama por defecto (`main`): un cambio en otra rama no se ejecuta solo.
-4. Ve a la pestaña **Actions**, elige "Recoger datos de movilidad" y pulsa **Run workflow** con la rama **main**. Los archivos nuevos aparecen en `main`, en `data/raw/<fuente>/AAAA/MM/DD/`. Si el desplegable de rama es otra, el workflow igualmente escribe en `main`.
-5. Pulsa **Run workflow** una vez, con la rama **main**. Esa ejecución guarda los archivos al empezar y, unos 9 minutos después, pide la siguiente. La cadena sigue sola. Cada ejecución permanece en curso unos 10 minutos: es la espera, no un fallo. El cron de GitHub (`17 * * * *`, una vez por hora) solo vuelve a arrancar la cadena si se corta.
-6. Opcional, para el horario de Metrovalencia: regístrate gratis en nap.transportes.gob.es, copia tu clave y guárdala en **Settings > Secrets and variables > Actions > New repository secret** con el nombre `NAP_API_KEY`. Nunca la escribas en el código.
+## Índice
 
-Revisad una vez por semana la pestaña Actions: si una fuente cambia de formato o de dirección, la ejecución lo indica en el registro y el resto de fuentes siguen guardándose. En un repositorio público, GitHub apaga los workflows programados tras 60 días sin actividad; los commits del propio recolector cuentan como actividad.
+- **Entrega de la actividad 1:** [docs/entregas/01_python.md](docs/entregas/01_python.md) — idea, fichas de fuentes, EDA, decisiones de limpieza, antes/después y conclusiones.
+- **Datos (fuentes, cómo obtenerlos, variables):** [data/README.md](data/README.md)
+- **EDA:** [notebooks/01_eda.ipynb](notebooks/01_eda.ipynb)
+- **Pipeline raw → silver:** [src/silver.py](src/silver.py)
+- **Informe antes/después (lo genera el pipeline):** [docs/evidencias/silver_antes_despues.md](docs/evidencias/silver_antes_despues.md)
+- **Recolector de datos:** [recolector.py](recolector.py), [fuentes/](fuentes/) y [.github/workflows/recoger.yml](.github/workflows/recoger.yml) — ver [Recolector](#recolector).
 
-## Ejecutarlo en tu ordenador
+## Cómo funciona
+
+```
+ Fuentes abiertas            Recolector (GitHub Actions,         Pipeline de limpieza
+ (tiempo real)               cada 10 min, este repositorio)
+ ───────────────             ───────────────────────────         ─────────────────────────────────
+ Valenbisi        ┐                                               src/silver.py --descargar
+ Tráfico          ├──►  guarda una foto de cada fuente  ──────►   data/raw/     (copia sin tocar)
+ Open-Meteo       │     data/raw/<fuente>/AAAA/MM/DD/HHMM.csv.gz       │  limpieza + validación
+ Renfe GTFS-RT    ┘                                                    ▼
+                                                                  data/silver/<fuente>.parquet
+                                                                  docs/evidencias/silver_antes_despues.md
+```
+
+1. **Recolector.** Las fuentes en tiempo real no guardan su histórico, así que un *workflow* de GitHub Actions las consulta cada 10 minutos y guarda cada foto como un CSV comprimido en `data/raw/` de este mismo repositorio. Funciona solo, sin ordenadores encendidos.
+2. **Pipeline (`src/silver.py`).** Descarga la última versión de esos CSV en tu `data/raw/` local y, para cada fuente, sigue el mismo orden: **carga → diagnóstico → limpieza → validación → guardado**. Cada paso de limpieza responde a un problema detectado en el EDA y queda contado en el informe.
+3. **Salida (capa silver).** Un Parquet por fuente en `data/silver/` (conserva fechas, enteros y booleanos) y un informe Markdown con la comparación antes/después y el resultado de cada validación.
+
+| Silver | Una fila es… | Filas |
+|---|---|---|
+| `valenbisi.parquet` | una estación en una actualización | 473.915 |
+| `meteo.parquet` | un intervalo de 15 min | 1.035 |
+| `renfe_retrasos.parquet` | un tren de Cercanías en una captura | 46.330 |
+| `renfe_avisos.parquet` | un aviso | 379 |
+| `trafico.parquet` | un tramo en una captura | 796.950 |
+
+*Cifras de la muestra entregada: 16/11/2026 11:04 – 01/12/2026 15:41.*
+
+## Instrucciones de ejecución
+
+Requisitos: Python 3.10 o superior.
 
 ```bash
+git clone <URL de este repositorio>
+cd <carpeta del repositorio>
 pip install -r requirements.txt
-python recolector.py                          # todas las fuentes
-python recolector.py --fuentes valenbisi meteo  # solo algunas
+
+python src/silver.py --descargar   # descarga los datos del recolector y genera silver
+python src/silver.py               # reutiliza lo que ya hay en data/raw/
 ```
 
-## Leer los datos acumulados
+Tarda uno o dos minutos. Al final debe aparecer `Validaciones: todas correctas` y la tabla antes/después.
 
-```python
-import glob
-import pandas as pd
+- **Notebook:** abrid `notebooks/01_eda.ipynb` y ejecutad *Run All*. Importa las funciones de `src/silver.py` (el proceso no está duplicado) y descarga los datos si no existen.
+- **Ver silver en Excel (opcional):** `python src/exportar_csv.py` crea `data/silver_csv/` con CSV separados por `;`.
+- **Muestra exacta:** `--descargar` trae todo lo acumulado hasta hoy, así que las cifras crecen con el tiempo. Para reproducir la muestra de la entrega, usad el estado del recolector a fecha 01/12/2026.
 
-archivos = sorted(glob.glob("data/raw/valenbisi/**/*.csv.gz", recursive=True))
-valenbisi = pd.concat(map(pd.read_csv, archivos), ignore_index=True)
+`data/raw/` la mantiene el recolector automáticamente: no la toquéis a mano. `data/silver/` y `data/silver_csv/` no se suben a GitHub: se regeneran con los comandos anteriores.
+
+## Recolector
+
+| Carpeta en `data/raw/` | Qué contiene | Frecuencia | Fuente |
+|---|---|---|---|
+| `valenbisi/` | Bicis y anclajes libres por estación | Cada 10 min | Ajuntament de València · CC BY 4.0 |
+| `trafico/` | Estado de cada tramo | Cada 10 min | Ajuntament de València · CC BY 4.0 |
+| `meteo_actual/` | Temperatura, lluvia, viento y rachas | Cada 10 min | Open-Meteo |
+| `meteo_prevision/` | Previsión horaria de 48 h | Cada hora | Open-Meteo |
+| `renfe_retrasos/`, `renfe_avisos/` | Retrasos, cancelaciones y avisos de Cercanías Valencia | Cada 10 min | Renfe (GTFS-Realtime) |
+| `gtfs/` | Horarios oficiales de EMT, Renfe y Metrovalencia | Una vez al día, si cambian | EMT, Renfe, FGV vía NAP |
+
+Cada ejecución crea archivos nuevos (`AAAA/MM/DD/HHMM.csv.gz`) sin reescribir los anteriores; la columna `captura` es la hora de la foto (Madrid).
+
+- **Automático:** el workflow [recoger.yml](.github/workflows/recoger.yml) se ejecuta cada 10 min y hace commit de los datos nuevos. Requiere *Settings › Actions › General › Workflow permissions › Read and write*. Clave opcional para Metrovalencia: secreto `NAP_API_KEY` (nunca en el código).
+- **A mano:** `python recolector.py` (todas las fuentes) o `python recolector.py --fuentes valenbisi meteo`.
+- **Mantenimiento:** revisad la pestaña *Actions* una vez por semana; si una fuente cambia de formato, falla solo esa y el resto se sigue guardando.
+
+El repositorio es **público** porque GitHub Actions es gratuito sin límite en repositorios públicos (en uno privado, ejecutar cada 10 minutos agota los minutos gratuitos). Los datos son abiertos y no hay credenciales en el código.
+
+## Estructura
+```
+│
+├── .github/
+│   └── workflows/
+│       └── recoger.yml
+│
+├── data/
+│   ├── README.md 
+│   │
+│   └── raw/                 
+│       ├── renfe/
+│       ├── valenbisi/
+│       ├── meteo/
+│       └── gtfs/
+│
+├── docs/
+│   ├── entregas/
+│   │   ├── 00_ideas.md
+│   │   ├── 01_python.md
+│   │   └── ...
+│   │
+│   └── evidencias/
+│       └── silver_antes_despues.md
+│
+├── notebooks/
+│   └── 01_eda.ipynb
+│
+├── src/
+│   │
+│   ├── sources/                  
+│   │   ├── renfe.py
+│   │   ├── valenbisi.py
+│   │   └── meteo.py
+│   │
+│   ├── cleaning/                  
+│   │   ├── renfe.py
+│   │   ├── valenbisi.py
+│   │   └── meteo.py
+│   │
+│   ├── validation/                 
+│   │   ├── renfe.py
+│   │   ├── valenbisi.py
+│   │   └── meteo.py
+│   │
+│   ├── exportar_csv.py
+│   ├── silver.py
+│   └── utils.py
+│
+├── README.md
+├── requirements.txt
+├── recolector.py
+└── logs.py
 ```
 
-## Atribución
+## Pendientes
 
-Datos de Valenbisi y del estado del tráfico: Ajuntament de València, portal de datos abiertos (opendata.vlci.valencia.es), licencia CC BY 4.0. Horarios de EMT València: Ajuntament de València, CC BY 4.0. Tiempo: Open-Meteo.com. Cercanías: Renfe. Metrovalencia: FGV a través del Punto de Acceso Nacional de Transporte Multimodal.
+- Completar en `01_python.md` por qué elegimos esta idea a partir del feedback de la actividad 0.
+- Confirmar las condiciones de uso de Open-Meteo y Renfe (Valenbisi y tráfico: CC BY 4.0, confirmadas).
+- Añadir el calendario de festivos de Valencia.
+- Revisar con los avisos los retrasos de más de 1 h de la C6.
+
+## Atribución de datos
+
+Valenbisi y estado del tráfico: Ajuntament de València, [portal de datos abiertos](https://opendata.vlci.valencia.es), CC BY 4.0. Tiempo: [Open-Meteo.com](https://open-meteo.com). Cercanías: Renfe (GTFS-Realtime).
